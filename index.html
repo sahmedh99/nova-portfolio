@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nova — Creative Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --ink: #0d0d0d;
+      --cream: #f5f0e8;
+      --rust: #c84b31;
+      --gold: #d4a84b;
+      --muted: #7a7060;
+      --border: rgba(13,13,13,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--ink);
+      font-family: 'DM Mono', monospace;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* Custom Cursor */
+    .cursor {
+      position: fixed;
+      width: 12px; height: 12px;
+      background: var(--rust);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.15s ease, width 0.2s ease, height 0.2s ease;
+    }
+    body:hover .cursor { opacity: 1; }
+
+    /* Noise Texture Overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 24px 48px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(245,240,232,0.85);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+    .nav-logo span { color: var(--rust); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--muted); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--rust); }
+    .nav-cta {
+      font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+      background: var(--ink); color: var(--cream);
+      padding: 10px 22px; border: none;
+      text-decoration: none; cursor: none;
+      transition: background 0.2s;
+    }
+    .nav-cta:hover { background: var(--rust); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 80px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-left {
+      padding: 80px 48px 80px 48px;
+      display: flex; flex-direction: column;
+      justify-content: center;
+      border-right: 1px solid var(--border);
+    }
+    .hero-eyebrow {
+      font-size: 10px; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 28px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .hero-eyebrow::before {
+      content: '';
+      width: 32px; height: 1px;
+      background: var(--rust);
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(52px, 6vw, 88px);
+      line-height: 1.0;
+      font-weight: 900;
+      letter-spacing: -2px;
+      margin-bottom: 36px;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--rust);
+    }
+    .hero-desc {
+      font-size: 13px; line-height: 1.9;
+      color: var(--muted); max-width: 400px;
+      margin-bottom: 48px;
+    }
+    .hero-btns { display: flex; gap: 16px; align-items: center; }
+    .btn-primary {
+      background: var(--rust); color: white;
+      padding: 14px 32px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      border: none; text-decoration: none; cursor: none;
+      transition: background 0.2s, transform 0.1s;
+      display: inline-block;
+    }
+    .btn-primary:hover { background: var(--ink); }
+    .btn-ghost {
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--ink); text-decoration: none;
+      border-bottom: 1px solid var(--ink);
+      padding-bottom: 2px;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .btn-ghost:hover { color: var(--rust); border-color: var(--rust); }
+
+    .hero-right {
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-right-inner {
+      position: absolute; inset: 0;
+      background: var(--ink);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hero-graphic {
+      position: relative; width: 300px; height: 300px;
+    }
+    .hero-circle {
+      position: absolute; inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(245,240,232,0.15);
+      animation: spin 20s linear infinite;
+    }
+    .hero-circle:nth-child(2) {
+      inset: 24px;
+      border-color: rgba(200,75,49,0.4);
+      animation-direction: reverse;
+      animation-duration: 14s;
+    }
+    .hero-circle:nth-child(3) {
+      inset: 56px;
+      border-color: rgba(245,240,232,0.08);
+      animation-duration: 28s;
+    }
+    .hero-center-text {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: var(--cream);
+      font-family: 'Playfair Display', serif;
+    }
+    .hero-center-num {
+      font-size: 72px; font-weight: 900;
+      line-height: 1;
+      color: var(--rust);
+    }
+    .hero-center-label {
+      font-size: 10px; letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.4);
+      margin-top: 8px;
+    }
+    .hero-stat-row {
+      position: absolute; bottom: 48px; left: 0; right: 0;
+      display: flex; justify-content: space-around;
+      border-top: 1px solid rgba(245,240,232,0.08);
+      padding-top: 32px;
+    }
+    .hero-stat { text-align: center; color: var(--cream); }
+    .hero-stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px; font-weight: 700;
+      color: var(--gold);
+    }
+    .hero-stat-lbl {
+      font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+      color: rgba(245,240,232,0.35);
+      margin-top: 4px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* MARQUEE */
+    .marquee-wrap {
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      background: var(--ink);
+    }
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 22s linear infinite;
+    }
+    .marquee-item {
+      font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+      color: rgba(245,240,232,0.4);
+      padding: 0 40px;
+    }
+    .marquee-dot {
+      color: var(--rust);
+      margin: 0 8px;
+    }
+    @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    /* WORK SECTION */
+    .section { padding: 100px 48px; }
+    .section-header {
+      display: flex; align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 64px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 24px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 4vw, 56px);
+      font-weight: 900;
+      letter-spacing: -1.5px;
+    }
+    .section-count {
+      font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--muted);
+    }
+
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--border);
+    }
+    .work-card {
+      background: var(--cream);
+      padding: 48px 36px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s;
+      cursor: none;
+    }
+    .work-card:hover { background: var(--ink); }
+    .work-card:hover .work-card-num,
+    .work-card:hover .work-card-title,
+    .work-card:hover .work-card-desc,
+    .work-card:hover .work-card-tag { color: var(--cream); }
+    .work-card:hover .work-card-tag { border-color: rgba(245,240,232,0.2); }
+    .work-card:hover .work-arrow { opacity: 1; transform: translate(0,0); }
+    .work-card-num {
+      font-size: 11px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--rust);
+      margin-bottom: 32px; transition: color 0.3s;
+    }
+    .work-card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px; font-weight: 700;
+      margin-bottom: 16px;
+      transition: color 0.3s;
+    }
+    .work-card-desc {
+      font-size: 12px; line-height: 1.8;
+      color: var(--muted); margin-bottom: 28px;
+      transition: color 0.3s;
+    }
+    .work-card:hover .work-card-desc { color: rgba(245,240,232,0.5); }
+    .work-card-tag {
+      display: inline-block;
+      font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      transition: color 0.3s, border-color 0.3s;
+    }
+    .work-arrow {
+      position: absolute; bottom: 36px; right: 36px;
+      font-size: 22px; color: var(--rust);
+      opacity: 0;
+      transform: translate(-8px, 8px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+
+    /* ABOUT */
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--border);
+    }
+    .about-left {
+      padding: 100px 48px;
+      border-right: 1px solid var(--border);
+    }
+    .about-right {
+      padding: 100px 48px;
+      background: var(--ink); color: var(--cream);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .about-quote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 3vw, 42px);
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1.4;
+      color: var(--cream);
+      margin-bottom: 32px;
+    }
+    .about-quote-attr {
+      font-size: 10px; letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.3);
+    }
+    .skills-list {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; margin-top: 40px;
+    }
+    .skill-item {
+      font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--muted);
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      transition: color 0.2s;
+    }
+    .skill-item:hover { color: var(--rust); }
+
+    /* CONTACT */
+    .contact {
+      border-top: 1px solid var(--border);
+      padding: 120px 48px;
+      text-align: center;
+      background: var(--ink);
+    }
+    .contact-label {
+      font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+      color: rgba(245,240,232,0.3);
+      margin-bottom: 32px;
+    }
+    .contact-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(48px, 7vw, 96px);
+      font-weight: 900;
+      letter-spacing: -3px;
+      color: var(--cream);
+      margin-bottom: 12px;
+      line-height: 1;
+    }
+    .contact-title em { color: var(--rust); font-style: italic; }
+    .contact-sub {
+      font-size: 12px; color: rgba(245,240,232,0.3);
+      letter-spacing: 1px; margin-bottom: 56px;
+    }
+    .contact-email {
+      font-size: 14px; letter-spacing: 2px;
+      color: var(--gold);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(212,168,75,0.3);
+      padding-bottom: 4px;
+      transition: border-color 0.2s;
+    }
+    .contact-email:hover { border-color: var(--gold); }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid rgba(245,240,232,0.08);
+      padding: 28px 48px;
+      background: var(--ink);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    footer p {
+      font-size: 10px; letter-spacing: 2px;
+      text-transform: uppercase; color: rgba(245,240,232,0.2);
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px; font-weight: 900;
+      color: var(--cream);
+    }
+    .footer-logo span { color: var(--rust); }
+
+    /* ANIMATIONS */
+    .fade-in {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav { padding: 20px 24px; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { display: none; }
+      .hero-left { padding: 60px 24px; }
+      .section { padding: 60px 24px; }
+      .work-grid { grid-template-columns: 1fr; }
+      .about { grid-template-columns: 1fr; }
+      .about-left, .about-right { padding: 60px 24px; }
+      .contact { padding: 80px 24px; }
+      footer { padding: 24px; flex-direction: column; gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Nova<span>.</span></div>
+    <ul class="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">Hire Me</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow fade-in">Available for new projects</div>
+      <h1 class="hero-title fade-in">
+        We craft<br/><em>digital</em><br/>experiences.
+      </h1>
+      <p class="hero-desc fade-in">
+        A creative studio specializing in bold design, 
+        immersive web experiences, and meaningful brand identities 
+        that stand apart from the noise.
+      </p>
+      <div class="hero-btns fade-in">
+        <a href="#work" class="btn-primary">View Work</a>
+        <a href="#contact" class="btn-ghost">Let's Talk →</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-right-inner">
+        <div class="hero-graphic">
+          <div class="hero-circle"></div>
+          <div class="hero-circle"></div>
+          <div class="hero-circle"></div>
+          <div class="hero-center-text">
+            <div class="hero-center-num">07</div>
+            <div class="hero-center-label">Years Active</div>
+          </div>
+        </div>
+        <div class="hero-stat-row">
+          <div class="hero-stat">
+            <div class="hero-stat-num">120+</div>
+            <div class="hero-stat-lbl">Projects</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">48</div>
+            <div class="hero-stat-lbl">Clients</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-num">12</div>
+            <div class="hero-stat-lbl">Awards</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span class="marquee-item">Brand Identity <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Web Design <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Motion Graphics <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">UI/UX Design <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Creative Direction <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Digital Strategy <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Brand Identity <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Web Design <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Motion Graphics <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">UI/UX Design <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Creative Direction <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Digital Strategy <span class="marquee-dot">✦</span></span>
+    </div>
+  </div>
+
+  <!-- WORK -->
+  <section class="section" id="work">
+    <div class="section-header">
+      <h2 class="section-title fade-in">Selected<br/>Work</h2>
+      <span class="section-count">03 Projects</span>
+    </div>
+    <div class="work-grid">
+      <div class="work-card fade-in">
+        <div class="work-card-num">01 / Brand</div>
+        <h3 class="work-card-title">Meridian Collective</h3>
+        <p class="work-card-desc">Complete brand overhaul for a global architecture firm. Identity, print, and digital systems built for longevity.</p>
+        <span class="work-card-tag">Branding</span>
+        <div class="work-arrow">↗</div>
+      </div>
+      <div class="work-card fade-in" style="transition-delay: 0.1s">
+        <div class="work-card-num">02 / Web</div>
+        <h3 class="work-card-title">Soleil Commerce</h3>
+        <p class="work-card-desc">A luxury e-commerce experience with editorial storytelling, custom animations, and conversion-focused flows.</p>
+        <span class="work-card-tag">Web Design</span>
+        <div class="work-arrow">↗</div>
+      </div>
+      <div class="work-card fade-in" style="transition-delay: 0.2s">
+        <div class="work-card-num">03 / Motion</div>
+        <h3 class="work-card-title">Vanta Films</h3>
+        <p class="work-card-desc">Motion identity and title sequences for an independent film studio. Dark, cinematic, and unapologetically bold.</p>
+        <span class="work-card-tag">Motion</span>
+        <div class="work-arrow">↗</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <div class="about" id="about">
+    <div class="about-left">
+      <div class="section-header" style="border-color: var(--border); margin-bottom: 40px;">
+        <h2 class="section-title fade-in">About<br/>Us</h2>
+      </div>
+      <p class="fade-in" style="font-size:13px; line-height:1.9; color:var(--muted); margin-bottom: 24px;">
+        Nova is an independent creative studio founded on the belief that design should provoke, delight, and endure. We work with brands who refuse to be ordinary.
+      </p>
+      <p class="fade-in" style="font-size:13px; line-height:1.9; color:var(--muted);">
+        Every project is an opportunity to push boundaries — not for shock value, but for the sake of making something genuinely worth noticing.
+      </p>
+      <div class="skills-list">
+        <div class="skill-item">Brand Strategy</div>
+        <div class="skill-item">Visual Identity</div>
+        <div class="skill-item">Web Design</div>
+        <div class="skill-item">Motion Design</div>
+        <div class="skill-item">Art Direction</div>
+        <div class="skill-item">Copywriting</div>
+      </div>
+    </div>
+    <div class="about-right">
+      <p class="about-quote">"Design is not just what it looks like. Design is how it works — and how it feels."</p>
+      <p class="about-quote-attr">— Studio Philosophy</p>
+    </div>
+  </div>
+
+  <!-- CONTACT -->
+  <section class="contact" id="contact">
+    <p class="contact-label">Get in touch</p>
+    <h2 class="contact-title">Let's make<br/>something <em>great.</em></h2>
+    <p class="contact-sub">Currently accepting projects for Q3 2026</p>
+    <a href="mailto:hello@novastudio.co" class="contact-email">hello@novastudio.co</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2026 Nova Studio. All rights reserved.</p>
+    <div class="footer-logo">Nova<span>.</span></div>
+    <p>Karachi, PK</p>
+  </footer>
+
+  <script>
+    // Custom cursor
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+      setTimeout(() => {
+        ring.style.left = e.clientX + 'px';
+        ring.style.top = e.clientY + 'px';
+      }, 60);
+    });
+
+    // Fade-in on scroll
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
